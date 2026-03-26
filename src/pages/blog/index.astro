@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('blog');
+const sortedPosts = allPosts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// Filter featured posts manually by their IDs or series parts to limit the "All Posts" section
+// Currently, frontend caching stack (Web 101 Part 4 - caching) and Web Security Part 9 are specifically requested
+const recentPosts = sortedPosts.filter(post => 
+  post.id.includes('web-security-part-9') || 
+  post.id.includes('frontend-caching-part-2') || 
+  post.data.featured === true
+).slice(0, 4); // Added slice as a safe fallback. Note: We'll modify it later to just grab the specific ones if needed.
+
+// Series metadata — includes upcoming series without posts
+const seriesMeta = [
+  {
+    slug: 'web-101',
+    name: 'Web 101 Fundamentals',
+    description: 'How the web works — DNS, HTTP, browsers, and the foundations every developer should know.',
+    parts: 5,
+  },
+  {
+    slug: 'frontend-caching',
+    name: 'Frontend Caching',
+    description: 'Deep dive into browser caching, HTTP cache headers, service workers, and state management.',
+    parts: 2,
+  },
+  {
+    slug: 'web-performance-101',
+    name: 'Web Performance 101',
+    description: 'Core web vitals, rendering performance, caching strategies, and making the web faster.',
+    parts: 2,
+  },
+  {
+    slug: 'web-security-101',
+    name: 'Web Security 101',
+    description: 'A deep dive into web security — XSS, CSRF, CORS, authentication, and how to build secure applications.',
+    parts: 11,
+  },
+  {
+    slug: 'backend-engineering',
+    name: 'Backend Engineering',
+    description: 'System design, API design, database patterns, caching, and building backends that scale.',
+  },
+  {
+    slug: 'db-engineering',
+    name: 'DB Engineering Fundamentals',
+    description: 'Database engineering concepts, indexing, query optimization, and choosing the right database for the job.',
+    comingSoon: true,
+  },
+  {
+    slug: 'ai-fundamentals',
+    name: 'AI Fundamentals',
+    description: 'Gen AI, LLMs, AI Agents, RAG, MCP, and Vector DBs — understanding the AI stack from the ground up.',
+    comingSoon: true,
+  },
+];
+
+// Enrich series with post counts from actual content
+const enrichedSeries = seriesMeta.map(series => {
+  const seriesPosts = allPosts.filter(p => p.data.series === series.name);
+  return {
+    ...series,
+    postCount: seriesPosts.length,
+    parts: series.parts || seriesPosts.length,
+  };
+});
+---
+
+<BaseLayout title="Blog" description="Posts on backend engineering, web security, frontend engineering, and the AI fundamentals that matter in this era.">
+  <section class="section-dark" style="padding-top: 8rem;">
+    <div class="page-header">
+      <h1 class="page-title">Blog</h1>
+      <p class="page-desc">
+        Writing about backend engineering, web security, frontend engineering, and the AI fundamentals that matter in this era.
+      </p>
+    </div>
+
+    <!-- Series -->
+    <div class="series-grid">
+      {enrichedSeries.map(series => (
+        series.comingSoon ? (
+          <div class="series-card series-card--coming-soon">
+            <span class="series-badge">Coming Soon</span>
+            <h3 class="series-card-title">{series.name}</h3>
+            <p class="series-card-desc">{series.description}</p>
+          </div>
+        ) : (
+          <a href={`/blog/series/${series.slug}`} class="series-card">
+            <div class="series-card-header">
+              <span class="series-card-parts">{series.parts} parts</span>
+            </div>
+            <h3 class="series-card-title">{series.name}</h3>
+            <p class="series-card-desc">{series.description}</p>
+          </a>
+        )
+      ))}
+    </div>
+
+    <!-- Recent / Featured Posts -->
+    <div style="margin-top: 4rem;">
+      <div style="position: relative;">
+        <h2 class="section-label">Featured Posts</h2>
+        <a href="/blog/all" style="position: absolute; right: 0; bottom: 0.75rem; color: var(--accent); text-decoration: none; font-weight: 500; font-size: 0.9rem;">View all posts →</a>
+      </div>
+      <div class="card-grid" style="margin-top: 2rem;">
+        {recentPosts.map(post => <BlogCard post={post} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

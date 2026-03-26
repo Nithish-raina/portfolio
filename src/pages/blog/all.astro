@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('blog');
+const sortedPosts = allPosts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<BaseLayout title="All Blog Posts" description="A complete archive of all blog posts.">
+  <section class="section-dark" style="padding-top: 8rem;">
+    <div class="page-header">
+      <div style="margin-bottom: 2rem;">
+        <a href="/blog" style="color: var(--accent); text-decoration: none;">← Back to Blog</a>
+      </div>
+      <h1 class="page-title">All Posts</h1>
+      <p class="page-desc">Every article, ordered chronologically.</p>
+    </div>
+
+    <!-- Timeline of All Posts -->
+    <div style="margin-top: 4rem;">
+      <div class="card-grid">
+        {sortedPosts.map(post => <BlogCard post={post} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

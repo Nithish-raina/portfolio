@@ -1,0 +1,19 @@
+---
+const { project } = Astro.props;
+---
+
+<a href={`/projects/${project.id}`} class="content-card content-card--has-image">
+  <div class="card-image">
+    <img src={project.data.image} alt={project.data.title} loading="lazy" />
+  </div>
+  <div class="card-body">
+    <h3 class="card-title">{project.data.title}</h3>
+    <p class="card-desc">{project.data.description}</p>
+    <div class="card-tags">
+      {project.data.tech.slice(0, 5).map(t => (
+        <span class="card-tag">{t}</span>
+      ))}
+    </div>
+    <span class="card-link">View details &rarr;</span>
+  </div>
+</a>

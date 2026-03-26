@@ -1,0 +1,28 @@
+---
+const { post } = Astro.props;
+---
+
+<a href={`/blog/${post.id}`} class="content-card content-card--has-image">
+  <div class="card-image">
+    <img src={post.data.image} alt={post.data.title} loading="lazy" />
+  </div>
+  <div class="card-body">
+    {post.data.series && (
+      <span class="card-series">
+        {post.data.series} {post.data.seriesPart ? `— Part ${post.data.seriesPart}` : ''}
+      </span>
+    )}
+    <h3 class="card-title">{post.data.title}</h3>
+    <p class="card-desc">{post.data.description}</p>
+    <div class="card-tags">
+      {post.data.tags.slice(0, 3).map(tag => (
+        <span class="card-tag">{tag}</span>
+      ))}
+    </div>
+    <div class="card-meta">
+      <span>{post.data.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+      <span>&middot;</span>
+      <span>{post.data.readingTime}</span>
+    </div>
+  </div>
+</a>

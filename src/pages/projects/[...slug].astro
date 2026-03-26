@@ -1,0 +1,54 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map(project => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, description, image, tech, github, live } = project.data;
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="section-dark" style="padding-top: 8rem;">
+    <div class="post-header">
+      <a href="/projects" class="back-link">&larr; All Projects</a>
+      <h1 class="post-title">{title}</h1>
+      <p class="post-desc">{description}</p>
+      <div class="card-tags" style="margin-top: 1rem;">
+        {tech.map(t => (
+          <span class="card-tag">{t}</span>
+        ))}
+      </div>
+      <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+        {github && (
+          <a href={github} target="_blank" rel="noopener noreferrer" style="font-size: 0.8125rem; color: #4353ff;">
+            GitHub &#8599;
+          </a>
+        )}
+        {live && (
+          <a href={live} target="_blank" rel="noopener noreferrer" style="font-size: 0.8125rem; color: #4353ff;">
+            Live Demo &#8599;
+          </a>
+        )}
+      </div>
+      <hr class="divider" style="margin-top: 1.5rem;" />
+    </div>
+
+    {image && (
+      <div style="max-width: 720px; margin: 2rem auto; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06);">
+        <img src={image} alt={title} style="width: 100%; display: block;" />
+      </div>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

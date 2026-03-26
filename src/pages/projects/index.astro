@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+
+const allProjects = await getCollection('projects');
+---
+
+<BaseLayout title="Projects" description="Projects I've built">
+  <section class="section-dark" style="padding-top: 8rem;">
+    <div class="page-header">
+      <h1 class="page-title">Projects</h1>
+      <p class="page-desc">
+        A collection of projects I've built and worked on.
+      </p>
+    </div>
+
+    <div class="card-grid">
+      {allProjects.map(project => <ProjectCard project={project} />)}
+    </div>
+  </section>
+</BaseLayout>

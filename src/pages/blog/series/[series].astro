@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogCard from '../../../components/BlogCard.astro';
+import { getCollection } from 'astro:content';
+
+export function getStaticPaths() {
+  const seriesMeta = {
+    'web-101': {
+      name: 'Web 101 Fundamentals',
+      description: 'How the web works — DNS, HTTP, browsers, and the foundations every developer should know.',
+    },
+    'web-security-101': {
+      name: 'Web Security 101',
+      description: 'A deep dive into web security — XSS, CSRF, CORS, authentication, and how to build secure applications.',
+    },
+    'web-performance-101': {
+      name: 'Web Performance 101',
+      description: 'Core web vitals, rendering performance, caching strategies, and making the web faster.',
+    },
+    'backend-engineering': {
+      name: 'Backend Engineering',
+      description: 'System design, API design, database patterns, caching, and building backends that scale.',
+    },
+    'frontend-caching': {
+      name: 'Frontend Caching',
+      description: 'Deep dive into browser caching, HTTP cache headers, service workers, and state management.',
+    },
+  };
+
+  return Object.entries(seriesMeta).map(([slug, meta]) => ({
+    params: { series: slug },
+    props: { meta },
+  }));
+}
+
+const { meta } = Astro.props;
+
+const allPosts = await getCollection('blog');
+const seriesPosts = allPosts
+  .filter(p => p.data.series === meta.name)
+  .sort((a, b) => (a.data.seriesPart ?? 0) - (b.data.seriesPart ?? 0));
+---
+
+<BaseLayout title={meta.name} description={meta.description}>
+  <section class="section-dark" style="padding-top: 8rem;">
+    <div class="page-header">
+      <a href="/blog" class="back-link">&larr; All Series</a>
+      <h1 class="page-title">{meta.name}</h1>
+      <p class="page-desc">{meta.description}</p>
+      <p class="series-post-count">{seriesPosts.length} {seriesPosts.length === 1 ? 'part' : 'parts'} published</p>
+    </div>
+
+    {seriesPosts.length > 0 ? (
+      <div class="card-grid">
+        {seriesPosts.map(post => <BlogCard post={post} />)}
+      </div>
+    ) : (
+      <p style="color: #8c8c8c; margin-top: 2rem;">Posts for this series are coming soon.</p>
+    )}
+  </section>
+</BaseLayout>

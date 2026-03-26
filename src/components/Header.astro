@@ -1,0 +1,50 @@
+---
+const currentPath = Astro.url.pathname;
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/#about', label: 'About' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/projects', label: 'Projects' },
+];
+---
+
+<header class="navbar" id="navbar">
+  <a href="/" class="logo">Nithish Lakshmanan</a>
+
+  <nav class="nav-links" id="navLinks">
+    {links.map(link => (
+      <a
+        href={link.href}
+        class={currentPath === link.href ? 'active' : ''}
+      >
+        {link.label}
+      </a>
+    ))}
+  </nav>
+
+  <a
+    href="https://github.com/Nithish-raina"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="resume-btn"
+  >
+    GitHub
+  </a>
+
+  <div class="nav-toggle" id="navToggle" onclick="document.getElementById('navLinks').classList.toggle('open')">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</header>
+
+<script>
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 80) {
+      navbar?.classList.add('sticky');
+    } else {
+      navbar?.classList.remove('sticky');
+    }
+  });
+</script>

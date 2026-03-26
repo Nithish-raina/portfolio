@@ -1,0 +1,31 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+const { title, description } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0e0e" />
+  <meta name="author" content="Nithish Lakshmanan" />
+  <meta name="description" content={description || "Nithish Lakshmanan — Full Stack Software Engineer"} />
+  <meta property="og:title" content={title || "Nithish Lakshmanan"} />
+  <meta property="og:description" content={description || "Full Stack Software Engineer"} />
+  <meta property="og:image" content="/og-image.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>{title ? `${title} | Nithish Lakshmanan` : "Nithish Lakshmanan"}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+</head>
+<body>
+  <Header />
+  <main>
+    <slot />
+  </main>
+  <Footer />
+</body>
+</html>
